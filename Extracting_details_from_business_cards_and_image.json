@@ -1,0 +1,472 @@
+{
+  "name": "Extracting details from business cards and image",
+  "nodes": [
+    {
+      "parameters": {
+        "operation": "toBinary",
+        "sourceProperty": "data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.convertToFile",
+      "typeVersion": 1.1,
+      "position": [
+        480,
+        528
+      ],
+      "id": "db91b640-2dda-4ee3-87ad-281552ca435e",
+      "name": "Convert to File"
+    },
+    {
+      "parameters": {
+        "resource": "image",
+        "operation": "analyze",
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "text": "You are an expert data extraction assistant. Your task is to meticulously analyze the provided image of a business card and extract the contact information.\n\nPlease return a clean JSON object with the following structure:\n{\n  \"fullName\": \"...\",\n  \"email\": \"...\",\n  \"companyName\": \"...\",\n  \"jobTitle\": \"...\",\n  \"phoneNumber\": \"...\"\n}\n\nInstructions:\n1. Carefully read all text on the card to identify each piece of information.\n2. If any field is not present on the card, use null as its value.\n3. Your final output must *only* be the JSON object, with no introductory text or explanations.",
+        "inputType": "base64",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        704,
+        528
+      ],
+      "id": "fc775aca-f9d5-4fca-8462-bd5da7e942db",
+      "name": "Analyze image",
+      "credentials": {
+        "openAiApi": {
+          "id": "<REDACTED_CREDENTIAL_ID>", "name": "<REDACTED_CREDENTIAL_NAME>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "def5c0e6-a042-4f95-b5e7-3f046f405b3a",
+              "leftValue": "={{ $('Upload Image of Details or Business Card').item.json['Business Card Upload'] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        256,
+        432
+      ],
+      "id": "97f1cfc1-34fa-4447-85e4-51c152121b17",
+      "name": "Check if image is Uploaded or not"
+    },
+    {
+      "parameters": {
+        "formTitle": "Event Contact Capture",
+        "formDescription": "Please enter the contact details below to stay in touch. For a faster option, you can upload an image of a business card and we will handle the rest.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "Scan Badge Image / Business Card Upload",
+              "fieldType": "file"
+            },
+            {
+              "fieldLabel": "Notes",
+              "fieldType": "textarea",
+              "requiredField": true
+            },
+            {
+              "fieldLabel": "Full Name"
+            },
+            {
+              "fieldLabel": "Email",
+              "fieldType": "email"
+            },
+            {
+              "fieldLabel": "Phone Number",
+              "fieldType": "number"
+            },
+            {
+              "fieldLabel": "Company Name"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.3,
+      "position": [
+        -192,
+        432
+      ],
+      "id": "e5b02ca6-66c1-4cc2-8620-777c83b117b6",
+      "name": "Upload Image of Details or Business Card",
+      "webhookId": "<REDACTED_WEBHOOK_ID>"
+    },
+    {
+      "parameters": {
+        "operation": "binaryToPropery",
+        "binaryPropertyName": "Business_Card_Upload",
+        "destinationKey": "=data",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.extractFromFile",
+      "typeVersion": 1,
+      "position": [
+        32,
+        432
+      ],
+      "id": "3d20f4d6-4f58-4099-8879-4240d5c08c58",
+      "name": "Convert Image to Base64 String",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1K3xjd2aOrUSN1S5XAHItTlNdqTrjsytSLZm2jbX3QzU",
+          "mode": "list",
+          "cachedResultName": "Shout About Us",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<REDACTED_SHEET_ID>/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 364873054,
+          "mode": "list",
+          "cachedResultName": "Badge Scans",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<REDACTED_SHEET_ID>/edit#gid=364873054"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $('Upload Image of Details or Business Card').item.json.submittedAt.toDateTime().toLocaleString() }}",
+            "fullname": "={{ $('Upload Image of Details or Business Card').item.json['Full Name'] }}",
+            "email": "={{ $('Upload Image of Details or Business Card').item.json.Email }}",
+            "company_name": "={{ $('Upload Image of Details or Business Card').item.json['Company Name'] }}",
+            "contact_number": "{{ $('Upload Image of Details or Business Card').item.json['Phone Number'] }}",
+            "notes": "={{ $('Upload Image of Details or Business Card').item.json.Notes }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fullname",
+              "displayName": "fullname",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "company_name",
+              "displayName": "company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "contact_number",
+              "displayName": "contact_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        480,
+        336
+      ],
+      "id": "035b9b70-ec95-400f-82bf-99c2c7233048",
+      "name": "Update the sheet with details and notes",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<REDACTED_CREDENTIAL_ID>", "name": "<REDACTED_CREDENTIAL_NAME>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1K3xjd2aOrUSN1S5XAHItTlNdqTrjsytSLZm2jbX3QzU",
+          "mode": "list",
+          "cachedResultName": "Shout About Us",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<REDACTED_SHEET_ID>/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 364873054,
+          "mode": "list",
+          "cachedResultName": "Badge Scans",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/<REDACTED_SHEET_ID>/edit#gid=364873054"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "date": "={{ $('Upload Image of Details or Business Card').item.json.submittedAt.toDateTime().format('yyyy-MM-dd')}}",
+            "fullname": "={{ $json.extractedData.fullName }}",
+            "email": "={{ $json.extractedData.email }}",
+            "company_name": "={{ $json.extractedData.companyName }}",
+            "contact_number": "={{ $json.extractedData.phoneNumber }}",
+            "notes": "={{ $('Upload Image of Details or Business Card').item.json.Notes }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "date",
+              "displayName": "date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "fullname",
+              "displayName": "fullname",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "company_name",
+              "displayName": "company_name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "contact_number",
+              "displayName": "contact_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "notes",
+              "displayName": "notes",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1152,
+        528
+      ],
+      "id": "682d545d-0fe9-4ea9-9c0f-45ddac942818",
+      "name": "Update the Sheet with Details",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "<REDACTED_CREDENTIAL_ID>", "name": "<REDACTED_CREDENTIAL_NAME>"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "jsCode": "// Loop over input items and add a new field called 'myNewField' to the JSON of each one\n// Assuming the messy string is in a field called 'rawOutput'\nconst messyString = $json.content;\n\n// Regex to find and extract the JSON object\nconst jsonRegex = /\\{.*\\}/s;\nconst match = messyString.match(jsonRegex);\n\n// Check if a match was found\nif (match && match[0]) {\n  // Parse the clean JSON string\n  const cleanJson = JSON.parse(match[0]);\n  \n  // Add the clean, usable object to the output\n  item.json.extractedData = cleanJson;\n}\n\nreturn item;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        928,
+        528
+      ],
+      "id": "90f49b8d-a19e-413b-8b73-984ad516eb14",
+      "name": "Extract necessary details"
+    },
+    {
+      "parameters": {
+        "content": "## Automated Workflow for Extracting Contact Information from Scanning Badges or Uploading Business Card\n\n- **Step 1:** Users upload an image of a business card or manually enter contact details via a form.\n- **Step 2:** If an image is uploaded, the workflow converts it to a base64 string and analyzes it using an AI model to extract contact information like name, email, company, job title, and phone number.\n- **Step 3:** The extracted details are cleaned and parsed into a structured JSON format.\n- **Step 4:** Both uploaded or manually entered contact details are saved and updated in a Google Sheet for record keeping and easy access.\n- **Step 5:** If no image is uploaded, the workflow simply logs the provided information directly into the sheet.\n--- ",
+        "height": 256,
+        "width": 992,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        0,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "de8cc9a5-e828-4d87-8ecf-91f75eb33994",
+      "name": "Sticky Note10"
+    }
+  ],
+  "connections": {
+    "Convert to File": {
+      "main": [
+        [
+          {
+            "node": "Analyze image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Analyze image": {
+      "main": [
+        [
+          {
+            "node": "Extract necessary details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check if image is Uploaded or not": {
+      "main": [
+        [
+          {
+            "node": "Update the sheet with details and notes",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Convert to File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload Image of Details or Business Card": {
+      "main": [
+        [
+          {
+            "node": "Convert Image to Base64 String",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Convert Image to Base64 String": {
+      "main": [
+        [
+          {
+            "node": "Check if image is Uploaded or not",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Extract necessary details": {
+      "main": [
+        [
+          {
+            "node": "Update the Sheet with Details",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "pinData": {},
+  "triggerCount": 0,
+  "meta": null
+}
